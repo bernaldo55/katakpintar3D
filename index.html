@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <base target="_top">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Katak Pintar 3D - Konversi Satuan</title>
@@ -111,7 +110,6 @@
       transition: all 0.2s;
     }
     .btn-start:hover { transform: translateY(-3px) scale(1.04); filter: brightness(1.08); }
-    .btn-start:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
 
     .status-pill {
       font-size: 13px; background: rgba(255,255,255,0.12);
@@ -219,7 +217,7 @@
     import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
     // ==========================================================
-    // 1. KONFIGURASI LINK TERAPAN APPS SCRIPT & DATA
+    // 1. KONFIGURASI LINK TERAPAN APPS SCRIPT & DATA (VERSI GITHUB PAGES)
     // ==========================================================
     // Tempelkan URL Web App dari Deploy code.gs di bawah ini:
     const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwcGJN_RABXXFW_cRIePJPNnQNA5YBpgGnoN-5O1fFZ9HxECEr5Ab0lRzQJ2vNmBL8z/exec";
@@ -227,7 +225,6 @@
     let rawQuestions = [];
     let leaderboardData = [];
 
-    // Data cadangan jika koneksi offline / link terapan belum diisi
     const fallbackQuestions = [
       [1, "mudah", "Panjang", "2 km = ... m", "2.000 m", "200 m", "20.000 m", "A"],
       [2, "mudah", "Volume", "3 m3 = ... dm3", "300 dm3", "3.000 dm3", "30 dm3", "B"],
@@ -254,19 +251,6 @@
     async function loadGameDataFromSheet() {
       const statusEl = document.getElementById("sync-status");
 
-      // Skenario A: Dibuka langsung di dalam Google Apps Script
-      if (typeof google !== "undefined" && google.script) {
-        try {
-          rawQuestions = <?!= initialSoal ?>;
-          leaderboardData = <?!= initialLeaderboard ?>;
-          if (!rawQuestions || rawQuestions.length === 0) rawQuestions = fallbackQuestions;
-          renderLeaderboard(leaderboardData);
-          statusEl.innerText = "✅ Terhubung langsung ke Google Sheets (" + rawQuestions.length + " soal)";
-          return;
-        } catch (e) {}
-      }
-
-      // Skenario B: Dibuka di Hosting Eksternal / WebXR (memakai APPS_SCRIPT_URL)
       if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL.includes("GANTI_DENGAN_ID_TERAPAN_ANDA")) {
         rawQuestions = fallbackQuestions;
         renderLeaderboard([]);
@@ -291,15 +275,6 @@
     }
 
     function saveScoreToSheet(nama, skor) {
-      // Skenario A: Di dalam Google Apps Script
-      if (typeof google !== "undefined" && google.script && google.script.run) {
-        google.script.run
-          .withSuccessHandler(renderLeaderboard)
-          .saveScoreAndGetLeaderboard(nama, skor);
-        return;
-      }
-
-      // Skenario B: Di hosting luar / WebXR via APPS_SCRIPT_URL
       if (APPS_SCRIPT_URL && !APPS_SCRIPT_URL.includes("GANTI_DENGAN_ID_TERAPAN_ANDA")) {
         fetch(APPS_SCRIPT_URL, {
           method: "POST",
@@ -420,7 +395,6 @@
 
     document.body.appendChild(VRButton.createButton(renderer));
 
-    // Post-Processing Bloom & Tone Mapping
     const composer = new EffectComposer(renderer);
     composer.addPass(new RenderPass(scene, camera));
     composer.addPass(new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.35, 0.6, 0.88));
@@ -1131,7 +1105,6 @@
       }
     });
 
-    // Jalankan pemuatan data dari Apps Script & siapkan musik menu
     loadGameDataFromSheet();
     document.addEventListener('click', () => {
       initFrogAudio();
